@@ -261,11 +261,16 @@ export async function listReportRecords({ status, category, q, limit = 50 } = {}
 
   let rows = [];
   if (backend.mode === 'firestore') {
-    let query = backend.db.collection('reports').orderBy('createdAt', 'desc').limit(safeLimit);
-    if (status) query = query.where('status', '==', status);
-    if (category) query = query.where('category', '==', category);
-    const snap = await query.get();
+    const fetchLimit = status || category ? Math.max(safeLimit * 4, 200) : safeLimit;
+    const snap = await backend.db
+      .collection('reports')
+      .orderBy('createdAt', 'desc')
+      .limit(fetchLimit)
+      .get();
     rows = snap.docs.map(serializeFirestoreDoc);
+    if (status) rows = rows.filter((r) => r.status === status);
+    if (category) rows = rows.filter((r) => r.category === category);
+    rows = rows.slice(0, safeLimit);
   } else {
     const store = await readLocalStore();
     rows = [...store.reports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -298,11 +303,13 @@ export async function getReportById(reportId) {
     const updatesSnap = await backend.db
       .collection('reportUpdates')
       .where('reportId', '==', normalizedId)
-      .orderBy('createdAt', 'asc')
       .get();
+    const updates = updatesSnap.docs
+      .map((d) => ({ id: d.id, ...serializeFirestoreDoc(d) }))
+      .sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
     return {
       report: serializeFirestoreDoc(doc),
-      updates: updatesSnap.docs.map((d) => ({ id: d.id, ...serializeFirestoreDoc(d) })),
+      updates,
     };
   }
 

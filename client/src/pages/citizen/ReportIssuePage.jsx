@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Camera,
+  ImagePlus,
   MapPin,
   Sparkles,
   CheckCircle2,
@@ -27,6 +28,7 @@ export function ReportIssuePage() {
   const t = useT(language);
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
 
   const [step, setStep] = useState(1);
 
@@ -366,6 +368,13 @@ export function ReportIssuePage() {
               ref={fileInputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
               capture="environment"
               onChange={handleFileChange}
               className="hidden"
@@ -377,35 +386,60 @@ export function ReportIssuePage() {
                   alt="Selected civic issue"
                   className="h-48 w-full object-cover"
                 />
-                <div className="flex items-center justify-between px-3 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
                   <span className="text-xs font-medium text-foreground">
                     Photo selected ({(photoFile.size / 1024).toFixed(0)} KB)
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="rounded-md border border-border bg-secondary px-3 py-1 text-xs font-medium text-foreground hover:bg-secondary/70"
-                  >
-                    Replace photo
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-secondary/70"
+                    >
+                      Retake
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground hover:bg-secondary/70"
+                    >
+                      Choose file
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center transition-colors hover:bg-secondary/50"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-primary">
-                  <Camera className="h-5 w-5" />
+              <div className="rounded-lg border border-dashed border-border bg-card p-5 text-center space-y-3">
+                <div className="flex justify-center">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-primary">
+                    <Camera className="h-5 w-5" />
+                  </div>
                 </div>
                 <div className="text-sm font-semibold text-foreground">
                   Upload or capture issue photograph
                 </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-secondary px-3 py-2.5 text-xs font-semibold text-foreground hover:bg-secondary/70"
+                  >
+                    <Camera className="h-4 w-4 text-primary" />
+                    <span>Take photo</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-border bg-secondary px-3 py-2.5 text-xs font-semibold text-foreground hover:bg-secondary/70"
+                  >
+                    <ImagePlus className="h-4 w-4 text-primary" />
+                    <span>From gallery</span>
+                  </button>
+                </div>
                 <div className="text-xs text-muted-foreground">
                   JPEG, PNG, or WebP up to 5 MB · Metadata stripped for privacy
                 </div>
-              </button>
+              </div>
             )}
           </div>
 
