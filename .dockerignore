@@ -1,0 +1,11 @@
+node_modules
+client/node_modules
+server/node_modules
+client/dist
+.env
+.env.*
+API key.txt
+.git
+design/
+*.log
+server/.local-dev-store.json

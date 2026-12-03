@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+dist/
+client/dist/
+build/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+API key.txt
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+server/.local-dev-store.json
+
+# IDE
+.vscode/
+.idea/
